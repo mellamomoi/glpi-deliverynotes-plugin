@@ -29,5 +29,63 @@ class PluginDeliverynotesNote extends CommonDBTM
 	    }
 
 	    return false;
-     }
+    }
+
+    public static function getAssignedItemsForUser(int $users_id): array
+    {
+	    global $DB;
+
+	    if ($users_id <= 0) {
+	        return [];
+            }
+
+	    $types = [
+	        Computer::class,
+		Monitor::class,
+		Printer::class,
+		NetworkEquipment::class,
+		Phone::class,
+		Peripheral::class,
+	    ];
+
+	    $states = [];
+	    foreach ($DB->request(['FROM' => 'glpi_states']) as $state) {
+	        $states[(int) $state['id']] = (string) $state['name'];
+	    }
+
+	    $items = [];
+
+	    foreach ($types as $itemtype) {
+	        if (!$DB->tableExists($itemtype::getTable())) {
+	            continue;
+	        }
+
+	        $criteria = [
+	            'FROM'  => $itemtype::getTable(),
+	            'WHERE' => [
+	                'users_id'   => $users_id,
+	                'is_deleted' => 0,
+		    ],
+		];
+
+	        if ($DB->fieldExists($itemtype::getTable(), 'is_template')) {
+	            $criteria['WHERE']['is_template'] = 0;
+	        }
+
+	        foreach ($DB->request($criteria) as $row) {
+	            $stateId = (int) ($row['states_id'] ?? 0);
+	            $items[] = [
+	                'itemtype'    => $itemtype,
+	                'type_name'   => $itemtype::getTypeName(1),
+		        'id'          => (int) $row['id'],
+		        'name'        => (string) ($row['name'] ?? ''),
+		        'serial'      => (string) ($row['serial'] ?? ''),
+		        'otherserial' => (string) ($row['otherserial'] ?? ''),
+		        'state'       => $states[$stateId] ?? '',
+		    ];
+		}
+            }
+
+	    return $items;
+    }
 }
