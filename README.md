@@ -23,3 +23,19 @@ deliverynotes/
 ├── setup.php       # Metadatos, versión, compatibilidad e instalación del plugin
 └── README.md
 ```
+
+## Flujo general de uso
+
+1. Acceder a la ficha de un **Usuario** en GLPI.
+2. Abrir la acción o vista de generación de nota correspondiente al usuario seleccionado.
+3. Elegir el tipo de nota, confirmar los activos incluidos y completar datos complementarios u observaciones.
+4. Generar y descargar o imprimir el documento en PDF.
+
+## Requisitos y entorno
+
+- Entorno funcional de **GLPI** con permisos para instalar y activar plugins en `plugins/deliverynotes`.
+- Librería de generación PDF disponible en el entorno de la aplicación.
+
+## Estado del proyecto
+
+En desarrollo inicial.
