@@ -22,7 +22,7 @@ class PluginDeliverynotesNote extends CommonDBTM
 		$url = Plugin::getPhpDir('deliverynotes', false) . '/front/note.php?users_id=' . (int) $item->getID();
 	        echo '<div class="center" style="padding: 20px;">';
 		echo '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" class="btn btn-primary">';
-		echo 'Generar nota de entrega / cambio / regreso';
+		echo 'Generar nota de entrega / salida / regreso';
 		echo '</a>';
 	        echo '</div>';
 	        return true;
