@@ -9,6 +9,12 @@ function plugin_init_deliverynotes(): void
     global $PLUGIN_HOOKS;
 
     $PLUGIN_HOOKS['csrf_compliant']['deliverynotes'] = true;
+
+    include_once __DIR__ . '/inc/note.class.php';
+
+    Plugin::registerClass(PluginDeliverynotesNote::class,[
+	    'addtabon' => [User::class],
+    ]);
 }
 
 function plugin_version_deliverynotes(): array
