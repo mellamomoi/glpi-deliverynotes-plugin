@@ -10,7 +10,7 @@ class PluginDeliverynotesNote extends CommonDBTM
     public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0): string
     {
 	    if ($item instanceof User && $item->getID() > 0) {
-	    	return self::createTabEntry(self::getTypeName(Session::getPluralNumber()));
+            return self::createTabEntry(self::getTypeName(Session::getPluralNumber()), 0, null, 'ti ti-file-text');
 	    }
 
 	    return '';
@@ -53,12 +53,39 @@ class PluginDeliverynotesNote extends CommonDBTM
 	        $states[(int) $state['id']] = (string) $state['name'];
 	    }
 
+	    $manufacturers = [];
+	        if ($DB->tableExists('glpi_manufacturers')) {
+	            foreach ($DB->request(['FROM' => 'glpi_manufacturers']) as $mRow) {
+			    $manufacturers[(int) $mRow['id']] = (string) ($mRow['name'] ?? '');
+		    }
+	        }
+
+            $locations = [];
+	        if ($DB->tableExists('glpi_locations')) {
+		    foreach ($DB->request(['FROM' => 'glpi_locations']) as $lRow) {
+			    $locations[(int) $lRow['id']] = (string) ($lRow['completename'] ?: ($lRow['name'] ?? ''));
+		    }
+	    }
+
 	    $items = [];
 
 	    foreach ($types as $itemtype) {
 	        if (!$DB->tableExists($itemtype::getTable())) {
 	            continue;
-	        }
+		}
+
+		$modelColumn = getForeignKeyFieldForItemType($itemtype . 'Model');
+	        $modelTable  = getTableForItemType($itemtype . 'Model');
+	        $models      = [];
+
+	        if ($modelColumn !== '' && $DB->fieldExists($itemtype::getTable(), $modelColumn) && $DB->tableExists($modelTable)) {
+	            foreach ($DB->request(['FROM' => $modelTable]) as $mRow) {
+	                    $models[(int) $mRow['id']] = (string) ($mRow['name'] ?? '');
+                    }
+		}
+
+		$hasManufacturer = $DB->fieldExists($itemtype::getTable(), 'manufacturers_id');
+	        $hasLocation     = $DB->fieldExists($itemtype::getTable(), 'locations_id');
 
 	        $criteria = [
 	            'FROM'  => $itemtype::getTable(),
@@ -73,15 +100,22 @@ class PluginDeliverynotesNote extends CommonDBTM
 	        }
 
 	        foreach ($DB->request($criteria) as $row) {
-	            $stateId = (int) ($row['states_id'] ?? 0);
-	            $items[] = [
+	            $stateId        = (int) ($row['states_id'] ?? 0);
+		    $modelId        = ($modelColumn !== '' && isset($row[$modelColumn])) ? (int) $row[$modelColumn] : 0;
+		    $manufacturerId = ($hasManufacturer && isset($row['manufacturers_id'])) ? (int) $row['manufacturers_id'] : 0;
+		    $locationId     = ($hasLocation && isset($row['locations_id'])) ? (int) $row['locations_id'] : 0;
+		      
+		    $items[] = [
 	                'itemtype'    => $itemtype,
 	                'type_name'   => $itemtype::getTypeName(1),
 		        'id'          => (int) $row['id'],
-		        'name'        => (string) ($row['name'] ?? ''),
-		        'serial'      => (string) ($row['serial'] ?? ''),
-		        'otherserial' => (string) ($row['otherserial'] ?? ''),
-		        'state'       => $states[$stateId] ?? '',
+			'name'        => (string) ($row['name'] ?? ''),
+		        'manufacturer' => $manufacturers[$manufacturerId] ?? '',
+		        'model'        => $models[$modelId] ?? '',
+		        'serial'       => (string) ($row['serial'] ?? ''),
+		        'otherserial'  => (string) ($row['otherserial'] ?? ''),
+		        'location'     => $locations[$locationId] ?? '',
+		        'state'        => $states[$stateId] ?? '',	
 		    ];
 		}
             }
