@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
             $chosenItems[] = $items[$idx];
         }
     }
-    $isCompact = count($chosenItems) >= 3;
+    $isCompact = count($chosenItems) >= 7;
 
     $noteTitles = [
         'delivery' => 'Nota de entrega de equipos',
@@ -148,26 +148,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
             @media print {
                 body { padding: 0; }
                 .toolbar { display: none; }
-                .doc-header { padding-bottom: 8px; margin-bottom: 8px; gap: 10px; }
-                .header-left { gap: 8px; }
-                .doc-logo { max-height: 42px; max-width: 125px; }
-                .doc-title { font-size: 18px; }
-                .header-right { font-size: 11px; }
-                .meta { margin: 8px 0; line-height: 1.3; font-size: 12px; }
-                .intro { margin: 8px 0 10px; line-height: 1.35; font-size: 12px; }
-                table.items { margin: 8px 0 10px; break-after: avoid-page; page-break-after: avoid; }
+                .page-sheet.spacious-sheet {
+                    min-height: 259mm;
+                    display: flex;
+                    flex-direction: column;
+                }
+                .page-sheet.spacious-sheet .closing-section {
+                    flex: 1 0 auto;
+                    display: flex;
+                    flex-direction: column;
+                }
+                .page-sheet.spacious-sheet .doc-bottom { margin-top: auto; }
+                .doc-header { padding-bottom: 16px; margin-bottom: 12px; gap: 12px; }
+                .header-left { gap: 12px; }
+                .doc-logo { max-height: 50px; max-width: 145px; }
+                .doc-title { font-size: 22px; }
+                .header-right { font-size: 12px; }
+                .meta { margin: 18px 0; line-height: 1.45; font-size: 14px; }
+                .intro { margin: 0 0 18px; line-height: 1.5; font-size: 14px; }
+                table.items { margin: 18px 0; break-after: avoid-page; page-break-after: avoid; }
                 table.items th,
-                table.items td { padding: 4px 5px; font-size: 9.5px; line-height: 1.2; }
+                table.items td { padding: 7px; font-size: 12px; line-height: 1.3; }
                 .closing-section { break-inside: avoid-page; page-break-inside: avoid; }
-                .closing-note { margin: 8px 0; line-height: 1.35; font-size: 11px; }
-                .doc-bottom { margin-top: 8px; padding-top: 6px; }
-                .footer-brand { padding: 6px 0; gap: 8px; }
-                .footer-brand-logo { max-height: 48px; max-width: 180px; }
-                .footer-rif { font-size: 11px; }
-                .signatures { margin-top: 12px; }
-                .signatures td { padding: 18px 6px 2px; }
-                .sig-line { width: 150px; margin-bottom: 4px; }
-                .sig-label { font-size: 10px; }
+                .closing-note { margin: 14px 0; line-height: 1.5; font-size: 13px; }
+                .doc-bottom { margin-top: 12px; padding-top: 10px; }
+                .footer-brand { padding: 10px 0; gap: 12px; }
+                .footer-brand-logo { max-height: 68px; max-width: 210px; }
+                .footer-rif { font-size: 13px; }
+                .signatures { margin-top: 20px; }
+                .signatures td { padding: 26px 8px 4px; }
+                .sig-line { width: 175px; margin-bottom: 6px; }
+                .sig-label { font-size: 12px; }
+                .page-sheet.compact-sheet {
+                    min-height: 0;
+                    display: block;
+                }
+                .page-sheet.compact-sheet .doc-header { padding-bottom: 8px; margin-bottom: 8px; gap: 10px; }
+                .page-sheet.compact-sheet .header-left { gap: 8px; }
+                .page-sheet.compact-sheet .doc-logo { max-height: 42px; max-width: 125px; }
+                .page-sheet.compact-sheet .doc-title { font-size: 18px; }
+                .page-sheet.compact-sheet .header-right { font-size: 11px; }
+                .page-sheet.compact-sheet .meta { margin: 8px 0; line-height: 1.3; font-size: 12px; }
+                .page-sheet.compact-sheet .intro { margin: 8px 0 10px; line-height: 1.35; font-size: 12px; }
+                .page-sheet.compact-sheet table.items { margin: 8px 0 10px; }
+                .page-sheet.compact-sheet table.items th,
+                .page-sheet.compact-sheet table.items td { padding: 4px 5px; font-size: 9.5px; line-height: 1.2; }
+                .page-sheet.compact-sheet .closing-note { margin: 8px 0; line-height: 1.35; font-size: 11px; }
+                .page-sheet.compact-sheet .doc-bottom { margin-top: 8px; padding-top: 6px; }
+                .page-sheet.compact-sheet .footer-brand { padding: 6px 0; gap: 8px; }
+                .page-sheet.compact-sheet .footer-brand-logo { max-height: 48px; max-width: 180px; }
+                .page-sheet.compact-sheet .footer-rif { font-size: 11px; }
+                .page-sheet.compact-sheet .signatures { margin-top: 12px; }
+                .page-sheet.compact-sheet .signatures td { padding: 18px 6px 2px; }
+                .page-sheet.compact-sheet .sig-line { width: 150px; margin-bottom: 4px; }
+                .page-sheet.compact-sheet .sig-label { font-size: 10px; }
             }
         </style>
     </head>
@@ -177,7 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
             <a href="?users_id=<?= $users_id ?>" class="btn btn-secondary">Volver a selección</a>
         </div>
 
-        <div class="page-sheet<?= $isCompact ? ' compact-sheet' : '' ?>">
+        <div class="page-sheet<?= $isCompact ? ' compact-sheet' : ' spacious-sheet' ?>">
             <div class="doc-header">
                 <div class="header-left">
                     <?php if ($logoSrc !== ''): ?>
