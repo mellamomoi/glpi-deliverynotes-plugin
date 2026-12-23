@@ -121,7 +121,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
             .intro { margin: 0 0 50px; line-height: 1.65; font-size: 18px; }
             table.items { width: 100%; border-collapse: collapse; margin-top: 50px; margin-bottom: 50px; table-layout: fixed; }
             table.items th, table.items td { border: 1px solid #9ca3af; padding: 8px 8px; text-align: left; word-wrap: break-word; overflow-wrap: break-word; font-size: 12.5px; }
-            table.items th { background: #f3f4f6; }
+            table.items th {
+                background: #e8efff;
+                color: #002cb1;
+                font-weight: 700;
+                border-bottom: 2px solid #002cb1;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
             table.items tr { break-inside: avoid; page-break-inside: avoid; }
             .closing-note { margin: 50px 0 50px; line-height: 1.65; font-size: 18px; color: #374151; break-inside: avoid; page-break-inside: avoid; }
             .footer-brand {
@@ -165,10 +172,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
                 .header-right { font-size: 12px; }
                 .meta { margin: 18px 0; line-height: 1.45; font-size: 14px; }
                 .intro { margin: 0 0 18px; line-height: 1.5; font-size: 14px; }
-                table.items { height: 100%; margin: 18px 0; break-after: avoid-page; page-break-after: avoid; }
+                table.items { height: 100%; margin: 0; break-after: avoid-page; page-break-after: avoid; }
                 table.items th,
                 table.items td { padding: 7px; font-size: 12px; line-height: 1.3; vertical-align: middle; }
-                .closing-section { break-inside: avoid-page; page-break-inside: avoid; }
+                .closing-section { padding-top: 4mm; break-inside: avoid-page; page-break-inside: avoid; }
                 .closing-note { margin: 14px 0; line-height: 1.5; font-size: 13px; }
                 .doc-bottom { margin-top: 12px; padding-top: 10px; }
                 .footer-brand { padding: 10px 0; gap: 12px; }
@@ -185,7 +192,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
                 .page-sheet.roomy-sheet .header-right { font-size: 14px; }
                 .page-sheet.roomy-sheet .meta { margin: 22px 0; line-height: 1.5; font-size: 16px; }
                 .page-sheet.roomy-sheet .intro { margin: 0 0 22px; line-height: 1.55; font-size: 16px; }
-                .page-sheet.roomy-sheet table.items { margin: 22px 0; }
                 .page-sheet.roomy-sheet table.items th,
                 .page-sheet.roomy-sheet table.items td { padding: 12px 9px; font-size: 14px; line-height: 1.35; }
                 .page-sheet.roomy-sheet .closing-note { margin: 18px 0; line-height: 1.55; font-size: 15px; }
@@ -204,7 +210,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
                 .page-sheet.compact-sheet .header-right { font-size: 11px; }
                 .page-sheet.compact-sheet .meta { margin: 8px 0; line-height: 1.3; font-size: 12px; }
                 .page-sheet.compact-sheet .intro { margin: 8px 0 10px; line-height: 1.35; font-size: 12px; }
-                .page-sheet.compact-sheet table.items { margin: 8px 0 10px; }
+                .page-sheet.compact-sheet table.items { margin: 0; }
+                .page-sheet.compact-sheet .closing-section { padding-top: 2mm; }
                 .page-sheet.compact-sheet table.items th,
                 .page-sheet.compact-sheet table.items td { padding: 4px 5px; font-size: 9.5px; line-height: 1.2; }
                 .page-sheet.compact-sheet .closing-note { margin: 8px 0; line-height: 1.35; font-size: 11px; }
