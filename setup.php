@@ -1,6 +1,6 @@
 <?php
 
-define('PLUGIN_DELIVERYNOTES_VERSION', '1.0.1');
+define('PLUGIN_DELIVERYNOTES_VERSION', '1.0.2');
 define('PLUGIN_DELIVERYNOTES_MIN_GLPI', '11.0.0');
 define('PLUGIN_DELIVERYNOTES_MAX_GLPI', '13.0.0');
 
@@ -45,16 +45,6 @@ function plugin_deliverynotes_check_prerequisites(): bool
 }
 
 function plugin_deliverynotes_check_config(bool $verbose = false): bool
-{
-    return true;
-}
-
-function plugin_deliverynotes_install(): bool
-{
-    return true;
-}
-
-function plugin_deliverynotes_uninstall(): bool
 {
     return true;
 }

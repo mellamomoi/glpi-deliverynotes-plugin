@@ -62,4 +62,4 @@ jobs:
           version="${RELEASE_TAG#v}"
           gh release create "$RELEASE_TAG" "deliverynotes-${version}.zip" \
             --title "Delivery Notes ${version}" \
-            --notes "Release ${version}: CSRF and permission checks, GLPI subdirectory URL support, and adaptive print layout."
+            --notes "Release ${version}: fixes duplicate plugin lifecycle declarations that caused a fatal error when loading hooks."
