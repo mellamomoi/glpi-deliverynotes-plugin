@@ -22,6 +22,7 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           git archive --format=zip --prefix=deliverynotes/ "$GITHUB_REF_NAME" \
+            README.md hook.php setup.php front inc \
             > "deliverynotes-${version}.zip"
 
       - name: Create GitHub release
