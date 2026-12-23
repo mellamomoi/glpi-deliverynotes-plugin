@@ -30,7 +30,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
             $chosenItems[] = $items[$idx];
         }
     }
-    $isCompact = count($chosenItems) >= 7;
+    $itemCount = count($chosenItems);
+    $isCompact = $itemCount >= 7;
+    $isRoomy = $itemCount <= 4;
 
     $noteTitles = [
         'delivery' => 'Nota de entrega de equipos',
@@ -148,13 +150,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
             @media print {
                 body { padding: 0; }
                 .toolbar { display: none; }
+                .page-sheet.roomy-sheet,
                 .page-sheet.spacious-sheet,
                 .page-sheet.compact-sheet {
                     min-height: 259mm;
                     display: grid;
                     grid-template-columns: minmax(0, 1fr);
-                    grid-template-rows: repeat(5, auto);
-                    align-content: space-between;
+                    grid-template-rows: auto auto auto minmax(min-content, 1fr) auto;
                 }
                 .doc-header { padding-bottom: 16px; margin-bottom: 12px; gap: 12px; }
                 .header-left { gap: 12px; }
@@ -163,9 +165,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
                 .header-right { font-size: 12px; }
                 .meta { margin: 18px 0; line-height: 1.45; font-size: 14px; }
                 .intro { margin: 0 0 18px; line-height: 1.5; font-size: 14px; }
-                table.items { margin: 18px 0; break-after: avoid-page; page-break-after: avoid; }
+                table.items { height: 100%; margin: 18px 0; break-after: avoid-page; page-break-after: avoid; }
                 table.items th,
-                table.items td { padding: 7px; font-size: 12px; line-height: 1.3; }
+                table.items td { padding: 7px; font-size: 12px; line-height: 1.3; vertical-align: middle; }
                 .closing-section { break-inside: avoid-page; page-break-inside: avoid; }
                 .closing-note { margin: 14px 0; line-height: 1.5; font-size: 13px; }
                 .doc-bottom { margin-top: 12px; padding-top: 10px; }
@@ -176,6 +178,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
                 .signatures td { padding: 26px 8px 4px; }
                 .sig-line { width: 175px; margin-bottom: 6px; }
                 .sig-label { font-size: 12px; }
+                .page-sheet.roomy-sheet .doc-header { padding-bottom: 20px; margin-bottom: 16px; gap: 16px; }
+                .page-sheet.roomy-sheet .header-left { gap: 16px; }
+                .page-sheet.roomy-sheet .doc-logo { max-height: 68px; max-width: 190px; }
+                .page-sheet.roomy-sheet .doc-title { font-size: 28px; }
+                .page-sheet.roomy-sheet .header-right { font-size: 14px; }
+                .page-sheet.roomy-sheet .meta { margin: 22px 0; line-height: 1.5; font-size: 16px; }
+                .page-sheet.roomy-sheet .intro { margin: 0 0 22px; line-height: 1.55; font-size: 16px; }
+                .page-sheet.roomy-sheet table.items { margin: 22px 0; }
+                .page-sheet.roomy-sheet table.items th,
+                .page-sheet.roomy-sheet table.items td { padding: 12px 9px; font-size: 14px; line-height: 1.35; }
+                .page-sheet.roomy-sheet .closing-note { margin: 18px 0; line-height: 1.55; font-size: 15px; }
+                .page-sheet.roomy-sheet .doc-bottom { margin-top: 16px; padding-top: 12px; }
+                .page-sheet.roomy-sheet .footer-brand { padding: 12px 0; gap: 16px; }
+                .page-sheet.roomy-sheet .footer-brand-logo { max-height: 90px; max-width: 260px; }
+                .page-sheet.roomy-sheet .footer-rif { font-size: 14px; }
+                .page-sheet.roomy-sheet .signatures { margin-top: 28px; }
+                .page-sheet.roomy-sheet .signatures td { padding: 32px 10px 4px; }
+                .page-sheet.roomy-sheet .sig-line { width: 200px; margin-bottom: 8px; }
+                .page-sheet.roomy-sheet .sig-label { font-size: 14px; }
                 .page-sheet.compact-sheet .doc-header { padding-bottom: 8px; margin-bottom: 8px; gap: 10px; }
                 .page-sheet.compact-sheet .header-left { gap: 8px; }
                 .page-sheet.compact-sheet .doc-logo { max-height: 42px; max-width: 125px; }
@@ -204,7 +225,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
             <a href="?users_id=<?= $users_id ?>" class="btn btn-secondary">Volver a selección</a>
         </div>
 
-        <div class="page-sheet<?= $isCompact ? ' compact-sheet' : ' spacious-sheet' ?>">
+        <div class="page-sheet<?= $isCompact ? ' compact-sheet' : ($isRoomy ? ' roomy-sheet' : ' spacious-sheet') ?>">
             <div class="doc-header">
                 <div class="header-left">
                     <?php if ($logoSrc !== ''): ?>
