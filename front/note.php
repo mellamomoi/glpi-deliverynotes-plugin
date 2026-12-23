@@ -148,17 +148,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
             @media print {
                 body { padding: 0; }
                 .toolbar { display: none; }
-                .page-sheet.spacious-sheet {
+                .page-sheet.spacious-sheet,
+                .page-sheet.compact-sheet {
                     min-height: 259mm;
-                    display: flex;
-                    flex-direction: column;
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr);
+                    grid-template-rows: repeat(5, auto);
+                    align-content: space-between;
                 }
-                .page-sheet.spacious-sheet .closing-section {
-                    flex: 1 0 auto;
-                    display: flex;
-                    flex-direction: column;
-                }
-                .page-sheet.spacious-sheet .doc-bottom { margin-top: auto; }
                 .doc-header { padding-bottom: 16px; margin-bottom: 12px; gap: 12px; }
                 .header-left { gap: 12px; }
                 .doc-logo { max-height: 50px; max-width: 145px; }
@@ -179,10 +176,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
                 .signatures td { padding: 26px 8px 4px; }
                 .sig-line { width: 175px; margin-bottom: 6px; }
                 .sig-label { font-size: 12px; }
-                .page-sheet.compact-sheet {
-                    min-height: 0;
-                    display: block;
-                }
                 .page-sheet.compact-sheet .doc-header { padding-bottom: 8px; margin-bottom: 8px; gap: 10px; }
                 .page-sheet.compact-sheet .header-left { gap: 8px; }
                 .page-sheet.compact-sheet .doc-logo { max-height: 42px; max-width: 125px; }
