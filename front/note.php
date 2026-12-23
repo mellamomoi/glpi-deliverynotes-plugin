@@ -4,6 +4,8 @@ include('../../../inc/includes.php');
 
 Session::checkLoginUser();
 
+Session::checkRight('user', READ);
+
 $users_id = (int) ($_GET['users_id'] ?? $_POST['users_id'] ?? 0);
 if ($users_id <= 0) {
     Html::displayErrorAndDie('Usuario no válido.', true);
@@ -28,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
             $chosenItems[] = $items[$idx];
         }
     }
-    $isCompact = count($chosenItems) > 3;
+    $isCompact = count($chosenItems) >= 3;
 
     $noteTitles = [
         'delivery' => 'Nota de entrega de equipos',
@@ -90,28 +92,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
                 padding: 20px;
                 font-size: 18px;
             }
-            .page-sheet {
-                display: flex;
-                flex-direction: column;
-                min-height: 252mm;
-            }
-
-            .page-sheet.compact-sheet {
-                min-height: 252mm;
-            }
             .page-sheet.compact-sheet .meta,
+            .page-sheet.compact-sheet .intro,
             .page-sheet.compact-sheet .closing-note {
-                margin: 30px 0;
-            }
-            .page-sheet.compact-sheet .intro {
-                margin-bottom: 30px;
+                margin: 16px 0;
             }
             .page-sheet.compact-sheet table.items {
-                margin-top: 30px;
-                margin-bottom: 30px;
+                margin-top: 16px;
+                margin-bottom: 16px;
             }
             .doc-bottom {
-                margin-top: auto;
+                margin-top: 20px;
                 padding-top: 18px;
                 break-inside: avoid;
                 page-break-inside: avoid;
@@ -157,7 +148,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
             @media print {
                 body { padding: 0; }
                 .toolbar { display: none; }
-                .page-sheet { min-height: 252mm; }
             }
         </style>
     </head>
@@ -270,6 +260,7 @@ echo '<div class="card-header"><h3>Generar nota - ' . htmlspecialchars($user->ge
 echo '<div class="card-body">';
 echo '<form method="post" action="" target="_blank">';
 echo Html::hidden('users_id', ['value' => $users_id]);
+echo Html::hidden('_glpi_csrf_token', ['value' => Session::getNewCSRFToken()]);
 
 echo '<div class="mb-3">';
 echo '<label class="form-label"><strong>Tipo de nota</strong></label>';

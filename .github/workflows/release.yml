@@ -1,0 +1,35 @@
+name: Publish plugin release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Package plugin
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          git archive --format=zip --prefix=deliverynotes/ "$GITHUB_REF_NAME" \
+            > "deliverynotes-${version}.zip"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "deliverynotes-${version}.zip" \
+            --title "Delivery Notes ${version}" \
+            --notes "Release ${version}: CSRF and permission checks, GLPI subdirectory URL support, and adaptive print layout."

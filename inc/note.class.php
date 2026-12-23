@@ -18,8 +18,11 @@ class PluginDeliverynotesNote extends CommonDBTM
 
     public static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0): bool
     {
-	    if ($item instanceof User && $item->getID() > 0) {
-		$url = Plugin::getPhpDir('deliverynotes', false) . '/front/note.php?users_id=' . (int) $item->getID();
+	    if ($item instanceof User && $item->getID() > 0 && Session::haveRight('user', READ)) {
+		global $CFG_GLPI;
+		$rootDoc = rtrim((string) ($CFG_GLPI['root_doc'] ?? ''), '/');
+		$pluginDir = trim(Plugin::getPhpDir('deliverynotes', false), '/');
+		$url = $rootDoc . '/' . $pluginDir . '/front/note.php?users_id=' . (int) $item->getID();
 	        echo '<div class="center" style="padding: 20px;">';
 		echo '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" class="btn btn-primary">';
 		echo 'Generar nota de entrega / salida / regreso';
