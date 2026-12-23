@@ -2,7 +2,7 @@
 
 Plugin para GLPI que genera actas imprimibles de entrega, salida y devolución de equipos asignados a un usuario.
 
-**Versión:** 1.0.2
+**Versión:** 1.0.3
 **Compatibilidad declarada:** GLPI 11.0 o posterior y anterior a GLPI 13.0
 **Licencia:** GPL-2.0-or-later
 
@@ -14,7 +14,7 @@ Plugin para GLPI que genera actas imprimibles de entrega, salida y devolución d
   - **Nota de entrega:** constancia de entrega de equipos.
   - **Orden de salida:** autorización de salida de equipos de las instalaciones.
   - **Regreso / devolución:** constancia de devolución de equipos.
-- Incluye tipo, nombre, marca, modelo, serial, inventario, ubicación y estado del equipo, cuando esos datos están disponibles.
+- Incluye tipo, nombre, marca, modelo, serial y ubicación del equipo, cuando esos datos están disponibles.
 - Añade el nombre, usuario e identificador GLPI del usuario, la fecha y espacios para firmas.
 - Permite imprimir el documento o guardarlo como PDF desde el navegador. El diseño usa papel tamaño carta.
 - Usa el logo `logo.png` de GLPI si está disponible.
@@ -31,7 +31,7 @@ No se requiere instalar una librería PDF adicional.
 
 ## Instalación
 
-1. Descarga `deliverynotes-1.0.2.zip` desde la sección **Releases**.
+1. Descarga `deliverynotes-1.0.3.zip` desde la sección **Releases**.
 2. Extrae la carpeta `deliverynotes` en el directorio `plugins` de GLPI. La ruta final debe ser similar a:
 
    ```text
@@ -78,6 +78,11 @@ Después de personalizar, comprueba el documento desde la ficha de un usuario y 
 - El logo y el RIF no se configuran desde la interfaz de GLPI.
 
 ## Historial de versiones
+
+### 1.0.3
+
+- Se eliminaron las columnas de inventario y estado de las tablas de selección y del PDF.
+- Se compactó el diseño de impresión y se mantienen juntos el cierre y los espacios de firma.
 
 ### 1.0.2
 

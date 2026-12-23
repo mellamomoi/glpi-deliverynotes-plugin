@@ -83,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
         <meta charset="UTF-8">
         <title><?= htmlspecialchars($docTitle, ENT_QUOTES, 'UTF-8') ?></title>
         <style>
-            @page { size: letter; margin: 12mm; }
+            @page { size: letter; margin: 10mm; }
             * { box-sizing: border-box; }
             body {
                 font-family: Arial, sans-serif;
@@ -95,15 +95,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
             .page-sheet.compact-sheet .meta,
             .page-sheet.compact-sheet .intro,
             .page-sheet.compact-sheet .closing-note {
-                margin: 16px 0;
+                margin: 10px 0;
             }
             .page-sheet.compact-sheet table.items {
-                margin-top: 16px;
-                margin-bottom: 16px;
+                margin-top: 10px;
+                margin-bottom: 10px;
             }
             .doc-bottom {
-                margin-top: 20px;
-                padding-top: 18px;
+                margin-top: 12px;
+                padding-top: 10px;
                 break-inside: avoid;
                 page-break-inside: avoid;
             }
@@ -148,6 +148,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
             @media print {
                 body { padding: 0; }
                 .toolbar { display: none; }
+                .doc-header { padding-bottom: 8px; margin-bottom: 8px; gap: 10px; }
+                .header-left { gap: 8px; }
+                .doc-logo { max-height: 42px; max-width: 125px; }
+                .doc-title { font-size: 18px; }
+                .header-right { font-size: 11px; }
+                .meta { margin: 8px 0; line-height: 1.3; font-size: 12px; }
+                .intro { margin: 8px 0 10px; line-height: 1.35; font-size: 12px; }
+                table.items { margin: 8px 0 10px; break-after: avoid-page; page-break-after: avoid; }
+                table.items th,
+                table.items td { padding: 4px 5px; font-size: 9.5px; line-height: 1.2; }
+                .closing-section { break-inside: avoid-page; page-break-inside: avoid; }
+                .closing-note { margin: 8px 0; line-height: 1.35; font-size: 11px; }
+                .doc-bottom { margin-top: 8px; padding-top: 6px; }
+                .footer-brand { padding: 6px 0; gap: 8px; }
+                .footer-brand-logo { max-height: 48px; max-width: 180px; }
+                .footer-rif { font-size: 11px; }
+                .signatures { margin-top: 12px; }
+                .signatures td { padding: 18px 6px 2px; }
+                .sig-line { width: 150px; margin-bottom: 4px; }
+                .sig-label { font-size: 10px; }
             }
         </style>
     </head>
@@ -158,88 +178,92 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate_pdf'])) {
         </div>
 
         <div class="page-sheet<?= $isCompact ? ' compact-sheet' : '' ?>">
-            <div class="doc-top">
-                <div class="doc-header">
-                    <div class="header-left">
-                        <?php if ($logoSrc !== ''): ?>
-                            <img src="<?= $logoSrc ?>" alt="Logo" class="doc-logo">
-                        <?php endif; ?>
-                        <div>
-                            <h1 class="doc-title"><?= htmlspecialchars($docTitle, ENT_QUOTES, 'UTF-8') ?></h1>
-                            <div>Control de activos asignados</div>
-                        </div>
-                    </div>
-                    <div class="header-right">
-                        <div><strong>Fecha:</strong> <?= htmlspecialchars($issueDate, ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="doc-header">
+                <div class="header-left">
+                    <?php if ($logoSrc !== ''): ?>
+                        <img src="<?= $logoSrc ?>" alt="Logo" class="doc-logo">
+                    <?php endif; ?>
+                    <div>
+                        <h1 class="doc-title"><?= htmlspecialchars($docTitle, ENT_QUOTES, 'UTF-8') ?></h1>
+                        <div>Control de activos asignados</div>
                     </div>
                 </div>
-
-                <div class="meta">
-                    <div><strong>Usuario:</strong> <?= $userName ?> (<?= $userLogin ?>) — <strong>ID:</strong> <?= $users_id ?></div>
+                <div class="header-right">
+                    <div><strong>Fecha:</strong> <?= htmlspecialchars($issueDate, ENT_QUOTES, 'UTF-8') ?></div>
                 </div>
-
-                <p class="intro"><?= $introText ?></p>
-
-                <table class="items">
-                    <thead>
-                        <tr>
-                            <th>Tipo</th>
-                            <th>Nombre</th>
-                            <th>Marca</th>
-                            <th>Modelo</th>
-                            <th>Serial</th>
-                            <th>Inventario</th>
-                            <th>Lugar</th>
-                            <th>Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (empty($chosenItems)): ?>
-                            <tr><td colspan="8">No se seleccionaron equipos para esta nota.</td></tr>
-                        <?php else: ?>
-                            <?php foreach ($chosenItems as $asset): ?>
-                                <tr>
-                                    <td><?= htmlspecialchars($asset['type_name'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($asset['name'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($asset['manufacturer'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($asset['model'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($asset['serial'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($asset['otherserial'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($asset['location'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($asset['state'], ENT_QUOTES, 'UTF-8') ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-
-                <p class="closing-note"><?= $closingText ?></p>
             </div>
 
-            <div class="doc-bottom">
-                <div class="footer-brand">
-                    <?php if ($logoSrc !== ''): ?>
-                        <img src="<?= $logoSrc ?>" alt="Logo empresa" class="footer-brand-logo">
-                    <?php endif; ?>
-                    <div class="footer-rif"><?= htmlspecialchars($companyRif, ENT_QUOTES, 'UTF-8') ?></div>
-                </div>
+            <div class="meta">
+                <div><strong>Usuario:</strong> <?= $userName ?> (<?= $userLogin ?>) — <strong>ID:</strong> <?= $users_id ?></div>
+            </div>
 
-                <table class="signatures">
+            <p class="intro"><?= $introText ?></p>
+
+            <table class="items">
+                <colgroup>
+                    <col style="width: 12%">
+                    <col style="width: 23%">
+                    <col style="width: 13%">
+                    <col style="width: 15%">
+                    <col style="width: 22%">
+                    <col style="width: 15%">
+                </colgroup>
+                <thead>
                     <tr>
-                        <td>
-                            <div class="sig-line"></div>
-                            <div class="sig-label">Entrega / Soporte TI</div>
-                        </td>
-                        <td>
-                            <div class="sig-line"></div>
-                            <div class="sig-label">Recibe / Usuario</div>
-                        </td>
-                        <td>
-                            <div class="sig-line"></div>
-                            <div class="sig-label">Conformidad / Supervisión</div>
-                        </td>
+                        <th>Tipo</th>
+                        <th>Nombre</th>
+                        <th>Marca</th>
+                        <th>Modelo</th>
+                        <th>Serial</th>
+                        <th>Lugar</th>
                     </tr>
-                </table>
+                </thead>
+                <tbody>
+                    <?php if (empty($chosenItems)): ?>
+                        <tr><td colspan="6">No se seleccionaron equipos para esta nota.</td></tr>
+                    <?php else: ?>
+                        <?php foreach ($chosenItems as $asset): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($asset['type_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= htmlspecialchars($asset['name'], ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= htmlspecialchars($asset['manufacturer'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= htmlspecialchars($asset['model'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= htmlspecialchars($asset['serial'], ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= htmlspecialchars($asset['location'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+
+            <div class="closing-section">
+                <p class="closing-note"><?= $closingText ?></p>
+
+                <div class="doc-bottom">
+                    <div class="footer-brand">
+                        <?php if ($logoSrc !== ''): ?>
+                            <img src="<?= $logoSrc ?>" alt="Logo empresa" class="footer-brand-logo">
+                        <?php endif; ?>
+                        <div class="footer-rif"><?= htmlspecialchars($companyRif, ENT_QUOTES, 'UTF-8') ?></div>
+                    </div>
+
+                    <table class="signatures">
+                        <tr>
+                            <td>
+                                <div class="sig-line"></div>
+                                <div class="sig-label">Entrega / Soporte TI</div>
+                            </td>
+                            <td>
+                                <div class="sig-line"></div>
+                                <div class="sig-label">Recibe / Usuario</div>
+                            </td>
+                            <td>
+                                <div class="sig-line"></div>
+                                <div class="sig-label">Conformidad / Supervisión</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
             </div>
         </div>
     </body>
@@ -284,9 +308,7 @@ if (empty($items)) {
     echo '<th>Marca</th>';
     echo '<th>Modelo</th>';
     echo '<th>Serial</th>';
-    echo '<th>Inventario</th>';
     echo '<th>Lugar</th>';
-    echo '<th>Estado</th>';
     echo '</tr></thead><tbody>';
 
     foreach ($items as $idx => $asset) {
@@ -297,9 +319,7 @@ if (empty($items)) {
         echo '<td>' . htmlspecialchars($asset['manufacturer'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>';
         echo '<td>' . htmlspecialchars($asset['model'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>';
         echo '<td>' . htmlspecialchars($asset['serial'], ENT_QUOTES, 'UTF-8') . '</td>';
-        echo '<td>' . htmlspecialchars($asset['otherserial'], ENT_QUOTES, 'UTF-8') . '</td>';
         echo '<td>' . htmlspecialchars($asset['location'] ?? '', ENT_QUOTES, 'UTF-8') . '</td>';
-        echo '<td>' . htmlspecialchars($asset['state'], ENT_QUOTES, 'UTF-8') . '</td>';
         echo '</tr>';
     }
 

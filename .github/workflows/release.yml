@@ -62,4 +62,4 @@ jobs:
           version="${RELEASE_TAG#v}"
           gh release create "$RELEASE_TAG" "deliverynotes-${version}.zip" \
             --title "Delivery Notes ${version}" \
-            --notes "Release ${version}: fixes duplicate plugin lifecycle declarations that caused a fatal error when loading hooks."
+            --notes "Release ${version}: removes the inventory and status columns and improves the compact print layout to keep the closing and signature block together."
