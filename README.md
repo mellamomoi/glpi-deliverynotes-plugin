@@ -10,6 +10,7 @@ Plugin para GLPI que genera actas imprimibles de entrega, salida y devolución d
 
 - Agrega la pestaña **Notas de entrega** a la ficha de cada usuario.
 - Muestra los equipos asignados directamente al usuario y permite elegir cuáles incluir.
+- Incluye únicamente activos marcados como auditables (`is_auditable = 1`) en el plugin Auditable Assets; los no revisados y no auditables quedan fuera.
 - Genera documentos para tres tipos de operación:
   - **Nota de entrega:** constancia de entrega de equipos.
   - **Orden de salida:** autorización de salida de equipos de las instalaciones.
@@ -24,6 +25,7 @@ El plugin no crea tablas ni guarda una copia del documento: el PDF se genera en 
 ## Requisitos
 
 - GLPI 11.0 o posterior y anterior a GLPI 13.0.
+- El plugin **Auditable Assets** debe estar instalado y su tabla de clasificaciones disponible.
 - Una sesión autenticada en GLPI y acceso a la ficha del usuario cuyos equipos se incluirán.
 - Un navegador con opción de imprimir o guardar como PDF.
 
@@ -46,7 +48,7 @@ No se requiere instalar una librería PDF adicional.
 
 3. Inicia sesión en GLPI con una cuenta que pueda administrar plugins.
 4. Abre **Configuración > Complementos** (el nombre puede variar según la traducción de GLPI).
-5. Instala y activa **Delivery Notes**.
+5. Instala y activa **Auditable Assets**, clasifica como auditables los activos de la empresa y luego instala y activa **Delivery Notes**.
 
 Para actualizar, reemplaza la carpeta del plugin por la versión nueva y verifica su estado desde la página de complementos de GLPI.
 
@@ -59,7 +61,7 @@ Para actualizar, reemplaza la carpeta del plugin por la versión nueva y verific
 5. Pulsa **Generar vista / PDF**. Se abrirá el documento en otra pestaña.
 6. Pulsa **Imprimir / Guardar como PDF** y elige una impresora o **Guardar como PDF** en el diálogo del navegador.
 
-La lista incluye equipos asociados directamente al usuario que no estén eliminados. Según los tipos de equipo instalados en GLPI, puede incluir computadoras, monitores, impresoras, equipos de red, teléfonos y periféricos.
+La lista incluye equipos asociados directamente al usuario que no estén eliminados y que estén clasificados explícitamente como auditables. Según los tipos de equipo instalados en GLPI, puede incluir computadoras, monitores, impresoras, equipos de red, teléfonos y periféricos.
 
 ## Personalización
 

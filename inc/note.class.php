@@ -2,6 +2,8 @@
 
 class PluginDeliverynotesNote extends CommonDBTM
 {
+    private const AUDITABLE_ASSETS_TABLE = 'glpi_plugin_auditableassets_assets';
+
     public static function getTypeName($nb = 0): string
     {
             return _n('Nota de entrega', 'Notas de entrega', $nb, 'deliverynotes');
@@ -42,6 +44,12 @@ class PluginDeliverynotesNote extends CommonDBTM
 	        return [];
             }
 
+	    if (!$DB->tableExists(self::AUDITABLE_ASSETS_TABLE)) {
+	        throw new RuntimeException(
+	            'Auditable Assets debe estar instalado antes de generar notas de entrega.'
+	        );
+	    }
+
 	    $types = [
 	        Computer::class,
 		Monitor::class,
@@ -77,6 +85,22 @@ class PluginDeliverynotesNote extends CommonDBTM
 	            continue;
 		}
 
+		$auditableIds = [];
+		foreach ($DB->request([
+		    'SELECT' => ['items_id'],
+		    'FROM'   => self::AUDITABLE_ASSETS_TABLE,
+		    'WHERE'  => [
+		        'itemtype'     => $itemtype,
+		        'is_auditable' => 1,
+		    ],
+		]) as $auditRow) {
+		    $auditableIds[] = (int) $auditRow['items_id'];
+		}
+
+		if ($auditableIds === []) {
+		    continue;
+		}
+
 		$modelColumn = getForeignKeyFieldForItemType($itemtype . 'Model');
 	        $modelTable  = getTableForItemType($itemtype . 'Model');
 	        $models      = [];
@@ -95,6 +119,7 @@ class PluginDeliverynotesNote extends CommonDBTM
 	            'WHERE' => [
 	                'users_id'   => $users_id,
 	                'is_deleted' => 0,
+	                'id'         => $auditableIds,
 		    ],
 		];
 
